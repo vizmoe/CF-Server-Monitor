@@ -198,6 +198,11 @@ export default {
       return applyCors(response, request, corsAllowedOrigins);
     }
     
+    if (path === '/update' && method !== 'GET' && method !== 'POST') {
+      const response = new Response(null, { status: 405, headers: { Allow: 'GET, POST' } });
+      return applyCors(response, request, corsAllowedOrigins);
+    }
+
     if (method === 'OPTIONS') {
       return createOptionsResponse(request, corsAllowedOrigins);
     }

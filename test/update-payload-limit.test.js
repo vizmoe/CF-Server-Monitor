@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import worker from '../src/index.js';
 import { handleUpdate, normalizeMetricSamples } from '../src/handlers/update.js';
 import { UPDATE_MAX_BATCH_SAMPLES, UPDATE_MAX_REQUEST_BYTES } from '../src/utils/config.js';
 
@@ -10,6 +11,16 @@ function createRequest(body, headers = {}) {
     body
   });
 }
+
+test('the agent endpoint accepts only GET and POST', async () => {
+  for (const method of ['OPTIONS', 'HEAD', 'PUT', 'PATCH', 'DELETE']) {
+    const request = new Request('https://example.com/update', { method });
+    const response = await worker.fetch(request, { API_SECRET: 'secret' }, {});
+    assert.equal(response.status, 405, method);
+    assert.equal(response.headers.get('Allow'), 'GET, POST');
+    assert.equal(await response.text(), '');
+  }
+});
 
 test('handleUpdate rejects oversized payload before touching D1', async () => {
   let dbTouched = false;
